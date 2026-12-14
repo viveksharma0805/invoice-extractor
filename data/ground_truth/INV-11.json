@@ -1,0 +1,29 @@
+{
+  "file": "INV-11.pdf",
+  "layout": "modern",
+  "flags": [],
+  "supplier_name": "Lee Valley Facilities",
+  "supplier_vat_number": "IE2468135M",
+  "invoice_number": "89131",
+  "invoice_date": "2026-10-15",
+  "due_date": "2026-11-14",
+  "currency": "EUR",
+  "line_items": [
+    {
+      "description": "Office cleaning - weekly",
+      "quantity": 2,
+      "unit_price": 180.0,
+      "line_total": 360.0
+    },
+    {
+      "description": "Window cleaning",
+      "quantity": 1,
+      "unit_price": 95.0,
+      "line_total": 95.0
+    }
+  ],
+  "subtotal": 455.0,
+  "vat_amount": 104.65,
+  "total": 559.65,
+  "expected_validation": "pass"
+}

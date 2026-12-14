@@ -1,0 +1,103 @@
+{
+  "file": "INV-18.pdf",
+  "layout": "classic",
+  "flags": [
+    "long"
+  ],
+  "supplier_name": "Wicklow Print & Design",
+  "supplier_vat_number": "IE9876543K",
+  "invoice_number": "INV-2026275",
+  "invoice_date": "2026-11-21",
+  "due_date": "2026-12-21",
+  "currency": "EUR",
+  "line_items": [
+    {
+      "description": "Business cards (500) (Sep)",
+      "quantity": 5,
+      "unit_price": 65.0,
+      "line_total": 325.0
+    },
+    {
+      "description": "A1 poster print (Sep)",
+      "quantity": 10,
+      "unit_price": 42.0,
+      "line_total": 420.0
+    },
+    {
+      "description": "Brochure design (hours) (Sep)",
+      "quantity": 1,
+      "unit_price": 55.0,
+      "line_total": 55.0
+    },
+    {
+      "description": "Roll-up banner (Sep)",
+      "quantity": 1,
+      "unit_price": 129.0,
+      "line_total": 129.0
+    },
+    {
+      "description": "Business cards (500) (Oct)",
+      "quantity": 3,
+      "unit_price": 65.0,
+      "line_total": 195.0
+    },
+    {
+      "description": "A1 poster print (Oct)",
+      "quantity": 3,
+      "unit_price": 42.0,
+      "line_total": 126.0
+    },
+    {
+      "description": "Brochure design (hours) (Oct)",
+      "quantity": 2,
+      "unit_price": 55.0,
+      "line_total": 110.0
+    },
+    {
+      "description": "Roll-up banner (Oct)",
+      "quantity": 10,
+      "unit_price": 129.0,
+      "line_total": 1290.0
+    },
+    {
+      "description": "Business cards (500) (Nov)",
+      "quantity": 10,
+      "unit_price": 65.0,
+      "line_total": 650.0
+    },
+    {
+      "description": "A1 poster print (Nov)",
+      "quantity": 5,
+      "unit_price": 42.0,
+      "line_total": 210.0
+    },
+    {
+      "description": "Brochure design (hours) (Nov)",
+      "quantity": 1,
+      "unit_price": 55.0,
+      "line_total": 55.0
+    },
+    {
+      "description": "Roll-up banner (Nov)",
+      "quantity": 10,
+      "unit_price": 129.0,
+      "line_total": 1290.0
+    },
+    {
+      "description": "Business cards (500) (Dec)",
+      "quantity": 2,
+      "unit_price": 65.0,
+      "line_total": 130.0
+    },
+    {
+      "description": "A1 poster print (Dec)",
+      "quantity": 1,
+      "unit_price": 42.0,
+      "line_total": 42.0
+    }
+  ],
+  "subtotal": 5027.0,
+  "vat_amount": 1156.21,
+  "total": 6183.21,
+  "expected_validation": "pass"
+}

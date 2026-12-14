@@ -1,0 +1,37 @@
+{
+  "file": "INV-10.pdf",
+  "layout": "modern",
+  "flags": [
+    "arith_error"
+  ],
+  "supplier_name": "Boyne IT Consulting",
+  "supplier_vat_number": "IE7788990P",
+  "invoice_number": "22156",
+  "invoice_date": "2026-09-14",
+  "due_date": "2026-10-14",
+  "currency": "EUR",
+  "line_items": [
+    {
+      "description": "Consulting day rate",
+      "quantity": 1,
+      "unit_price": 750.0,
+      "line_total": 750.0
+    },
+    {
+      "description": "Laptop setup",
+      "quantity": 1,
+      "unit_price": 95.0,
+      "line_total": 95.0
+    },
+    {
+      "description": "Network audit",
+      "quantity": 1,
+      "unit_price": 1200.0,
+      "line_total": 1200.0
+    }
+  ],
+  "subtotal": 2045.0,
+  "vat_amount": 470.35,
+  "total": 2525.35,
+  "expected_validation": "fail"
+}

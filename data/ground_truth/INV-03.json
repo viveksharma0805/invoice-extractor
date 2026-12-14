@@ -1,0 +1,41 @@
+{
+  "file": "INV-03.pdf",
+  "layout": "classic",
+  "flags": [],
+  "supplier_name": "Shannon Cloud Services",
+  "supplier_vat_number": "IE3344556W",
+  "invoice_number": "INV-2026792",
+  "invoice_date": "2026-09-14",
+  "due_date": "2026-10-14",
+  "currency": "EUR",
+  "line_items": [
+    {
+      "description": "Managed hosting - monthly",
+      "quantity": 2,
+      "unit_price": 320.0,
+      "line_total": 640.0
+    },
+    {
+      "description": "Backup storage 1TB",
+      "quantity": 5,
+      "unit_price": 45.0,
+      "line_total": 225.0
+    },
+    {
+      "description": "Support hours",
+      "quantity": 1,
+      "unit_price": 85.0,
+      "line_total": 85.0
+    },
+    {
+      "description": "SSL certificate renewal",
+      "quantity": 5,
+      "unit_price": 60.0,
+      "line_total": 300.0
+    }
+  ],
+  "subtotal": 1250.0,
+  "vat_amount": 287.5,
+  "total": 1537.5,
+  "expected_validation": "pass"
+}
