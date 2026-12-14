@@ -1,11 +1,9 @@
 """
-The "form with fixed boxes" the model must fill in.
+Invoice fields: the "form with fixed boxes" the model must fill in.
 
-One Pydantic model is the single source of truth:
-  1. We turn it into a JSON schema and send it to the API (structured output),
-     so the reply is guaranteed to have this shape.
-  2. We use it again to parse the reply into Python objects, as a second check.
-Change a field here and both the API request and the parsing change together.
+This Pydantic model is the single source of truth: the engine turns it into
+the JSON schema sent to the API, and uses it again to parse the reply.
+Change a field here and both change together.
 """
 from typing import Optional
 
@@ -37,23 +35,3 @@ class Invoice(BaseModel):
     vat_amount: Optional[float] = Field(description="Total VAT amount")
     total: Optional[float] = Field(description="Total including VAT, exactly as printed")
 
-
-def json_schema() -> dict:
-    """Pydantic's schema, cleaned up so both Claude and OpenAI accept it.
-
-    - Inlines nested models ($defs/$ref) so the schema is one flat object.
-    - Drops Pydantic's auto-generated "title" keys (noise for the model).
-    """
-    raw = Invoice.model_json_schema()
-    defs = raw.pop("$defs", {})
-
-    def clean(node):
-        if isinstance(node, dict):
-            if "$ref" in node:
-                return clean(defs[node["$ref"].split("/")[-1]])
-            return {k: clean(v) for k, v in node.items() if k != "title"}
-        if isinstance(node, list):
-            return [clean(v) for v in node]
-        return node
-
-    return clean(raw)

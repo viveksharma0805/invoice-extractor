@@ -1,5 +1,5 @@
 """
-Business-rule checks on an extracted invoice: the guardrail.
+Invoice business rules: the guardrail for this document type.
 
 Structured output guarantees the SHAPE of the answer, not its TRUTH.
 These rules catch answers that are well-formed but wrong or incomplete,
@@ -10,7 +10,8 @@ They can't catch a wrong value that is internally consistent, such as a
 misspelt supplier name. Only the eval set (comparison with known answers) does that.
 """
 import re
-from dataclasses import dataclass
+
+from extractor.checks import Check
 
 from .schema import Invoice
 
@@ -20,14 +21,7 @@ REQUIRED = ["supplier_name", "supplier_vat_number", "invoice_number", "invoice_d
 IE_VAT_PATTERN = re.compile(r"^IE\d{7}[A-Z]{1,2}$")
 
 
-@dataclass
-class Check:
-    name: str
-    passed: bool
-    detail: str = ""
-
-
-def validate(inv: Invoice) -> list[Check]:
+def rules(inv: Invoice) -> list[Check]:
     checks = []
 
     missing = [f for f in REQUIRED if getattr(inv, f) in (None, "")]
@@ -57,6 +51,3 @@ def validate(inv: Invoice) -> list[Check]:
 
     return checks
 
-
-def passed(checks: list[Check]) -> bool:
-    return all(c.passed for c in checks)
