@@ -1,0 +1,37 @@
+{
+  "file": "INV-17.pdf",
+  "layout": "messy",
+  "flags": [
+    "missing_vat_number"
+  ],
+  "supplier_name": "Lee Valley Facilities",
+  "supplier_vat_number": null,
+  "invoice_number": "BR/2026799",
+  "invoice_date": "2026-11-29",
+  "due_date": "2026-12-29",
+  "currency": "EUR",
+  "line_items": [
+    {
+      "description": "Office cleaning - weekly",
+      "quantity": 10,
+      "unit_price": 180.0,
+      "line_total": 1800.0
+    },
+    {
+      "description": "Window cleaning",
+      "quantity": 1,
+      "unit_price": 95.0,
+      "line_total": 95.0
+    },
+    {
+      "description": "Waste collection",
+      "quantity": 5,
+      "unit_price": 60.0,
+      "line_total": 300.0
+    }
+  ],
+  "subtotal": 2195.0,
+  "vat_amount": 504.85,
+  "total": 2699.85,
+  "expected_validation": "fail"
+}

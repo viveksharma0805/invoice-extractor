@@ -1,0 +1,35 @@
+{
+  "file": "INV-08.pdf",
+  "layout": "modern",
+  "flags": [],
+  "supplier_name": "Wicklow Print & Design",
+  "supplier_vat_number": "IE9876543K",
+  "invoice_number": "30926",
+  "invoice_date": "2026-09-01",
+  "due_date": "2026-10-01",
+  "currency": "EUR",
+  "line_items": [
+    {
+      "description": "Business cards (500)",
+      "quantity": 10,
+      "unit_price": 65.0,
+      "line_total": 650.0
+    },
+    {
+      "description": "A1 poster print",
+      "quantity": 3,
+      "unit_price": 42.0,
+      "line_total": 126.0
+    },
+    {
+      "description": "Brochure design (hours)",
+      "quantity": 2,
+      "unit_price": 55.0,
+      "line_total": 110.0
+    }
+  ],
+  "subtotal": 886.0,
+  "vat_amount": 203.78,
+  "total": 1089.78,
+  "expected_validation": "pass"
+}

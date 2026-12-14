@@ -1,0 +1,29 @@
+{
+  "file": "INV-05.pdf",
+  "layout": "classic",
+  "flags": [],
+  "supplier_name": "Boyne IT Consulting",
+  "supplier_vat_number": "IE7788990P",
+  "invoice_number": "INV-2026617",
+  "invoice_date": "2026-09-30",
+  "due_date": "2026-10-30",
+  "currency": "EUR",
+  "line_items": [
+    {
+      "description": "Consulting day rate",
+      "quantity": 2,
+      "unit_price": 750.0,
+      "line_total": 1500.0
+    },
+    {
+      "description": "Laptop setup",
+      "quantity": 1,
+      "unit_price": 95.0,
+      "line_total": 95.0
+    }
+  ],
+  "subtotal": 1595.0,
+  "vat_amount": 366.85,
+  "total": 1961.85,
+  "expected_validation": "pass"
+}

@@ -1,0 +1,35 @@
+{
+  "file": "INV-04.pdf",
+  "layout": "classic",
+  "flags": [],
+  "supplier_name": "Corrib Catering Co.",
+  "supplier_vat_number": "IE5566778H",
+  "invoice_number": "INV-2026132",
+  "invoice_date": "2026-10-25",
+  "due_date": "2026-11-24",
+  "currency": "EUR",
+  "line_items": [
+    {
+      "description": "Working lunch per person",
+      "quantity": 1,
+      "unit_price": 14.5,
+      "line_total": 14.5
+    },
+    {
+      "description": "Tea & coffee service",
+      "quantity": 1,
+      "unit_price": 3.8,
+      "line_total": 3.8
+    },
+    {
+      "description": "Pastry platter",
+      "quantity": 1,
+      "unit_price": 32.0,
+      "line_total": 32.0
+    }
+  ],
+  "subtotal": 50.3,
+  "vat_amount": 6.79,
+  "total": 57.09,
+  "expected_validation": "pass"
+}
