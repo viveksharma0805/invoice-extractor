@@ -1,5 +1,8 @@
 """
-Send one PDF to one model and get back a parsed Invoice, plus what it cost.
+Send one PDF to one model and get back a parsed document, plus what it cost.
+
+Document-agnostic: the schema and prompts come from the document type (pack),
+so the same code extracts invoices, receipts or anything else with a pack.
 
 Both providers get the same three things:
   1. the system prompt (rules),
@@ -20,15 +23,17 @@ from typing import Optional
 
 from pydantic import ValidationError
 
+from pydantic import BaseModel
+
+from .doc_type import DocType
 from .models import MODELS, cost_usd
-from .prompt import SYSTEM_PROMPT, USER_PROMPT
-from .schema import Invoice, json_schema
+from .schema_tools import json_schema
 
 
 @dataclass
 class ExtractionResult:
     model_key: str
-    invoice: Optional[Invoice] = None
+    doc: Optional[BaseModel] = None
     error: Optional[str] = None
     input_tokens: int = 0
     output_tokens: int = 0
@@ -44,24 +49,24 @@ def _pdf_b64(path: Path) -> str:
     return base64.standard_b64encode(path.read_bytes()).decode("utf-8")
 
 
-def _call_claude(model: str, pdf: Path) -> tuple[str, int, int]:
+def _call_claude(model: str, pdf: Path, dt: DocType) -> tuple[str, int, int]:
     import anthropic
 
     client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
     response = client.messages.create(
         model=model,
         max_tokens=8000,
-        system=SYSTEM_PROMPT,
+        system=dt.system_prompt,
         messages=[{
             "role": "user",
             "content": [
                 {"type": "document",
                  "source": {"type": "base64", "media_type": "application/pdf", "data": _pdf_b64(pdf)}},
-                {"type": "text", "text": USER_PROMPT},
+                {"type": "text", "text": dt.user_prompt},
             ],
         }],
         output_config={
-            "format": {"type": "json_schema", "schema": json_schema()},
+            "format": {"type": "json_schema", "schema": json_schema(dt.schema)},
             "effort": "low",  # extraction is a simple task: less thinking = cheaper and faster
         },
     )
@@ -71,27 +76,27 @@ def _call_claude(model: str, pdf: Path) -> tuple[str, int, int]:
     return text, response.usage.input_tokens, response.usage.output_tokens
 
 
-def _call_openai(model: str, pdf: Path) -> tuple[str, int, int]:
+def _call_openai(model: str, pdf: Path, dt: DocType) -> tuple[str, int, int]:
     from openai import OpenAI
 
     client = OpenAI()  # reads OPENAI_API_KEY from the environment
     response = client.responses.create(
         model=model,
-        instructions=SYSTEM_PROMPT,
+        instructions=dt.system_prompt,
         input=[{
             "role": "user",
             "content": [
                 {"type": "input_file", "filename": pdf.name,
                  "file_data": f"data:application/pdf;base64,{_pdf_b64(pdf)}"},
-                {"type": "input_text", "text": USER_PROMPT},
+                {"type": "input_text", "text": dt.user_prompt},
             ],
         }],
-        text={"format": {"type": "json_schema", "name": "invoice", "schema": json_schema(), "strict": True}},
+        text={"format": {"type": "json_schema", "name": dt.name, "schema": json_schema(dt.schema), "strict": True}},
     )
     return response.output_text, response.usage.input_tokens, response.usage.output_tokens
 
 
-def extract(pdf_path: str | Path, model_key: str) -> ExtractionResult:
+def extract(pdf_path: str | Path, model_key: str, dt: DocType) -> ExtractionResult:
     pdf = Path(pdf_path)
     cfg = MODELS[model_key]
     result = ExtractionResult(model_key=model_key)
@@ -99,13 +104,13 @@ def extract(pdf_path: str | Path, model_key: str) -> ExtractionResult:
 
     start = time.perf_counter()
     try:
-        text, result.input_tokens, result.output_tokens = call(cfg["model"], pdf)
+        text, result.input_tokens, result.output_tokens = call(cfg["model"], pdf, dt)
         result.raw_json = text
         # Second check: the shape is guaranteed by the API, but we verify it anyway.
-        result.invoice = Invoice.model_validate(json.loads(text))
+        result.doc = dt.schema.model_validate(json.loads(text))
     except (ValidationError, json.JSONDecodeError) as e:
         result.error = f"Bad JSON from model: {e}"
-    except Exception as e:  # network, auth, rate limit: record it, don't crash a 18-invoice run
+    except Exception as e:  # network, auth, rate limit: record it, don't crash a whole eval run
         result.error = f"{type(e).__name__}: {e}"
     result.latency_s = time.perf_counter() - start
     return result

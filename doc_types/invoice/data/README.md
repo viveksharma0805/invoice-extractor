@@ -6,7 +6,7 @@ All suppliers, VAT numbers, IBANs and amounts are made up. No client data.
 |---|---|
 | `invoices/` | The PDFs the extractor reads |
 | `ground_truth/` | The correct answer for each PDF (what is printed on it) |
-| `generate_invoices.py` | Script that creates both. Fixed seed, so re-running gives the same files |
+| `generate_invoices.py` | Script that creates both. Fixed seed, so re-running gives the same answers. Needs `pip install reportlab pypdfium2` (only this script uses them) |
 
 ## What's in the set and why
 
