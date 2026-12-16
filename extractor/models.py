@@ -21,14 +21,14 @@ MODELS = {
     "openai-small": {
         "provider": "openai",
         "model": "gpt-6-luna",     # worked in Phase 0 (hello-ai-apis)
-        "usd_per_m_input": None,   # TODO vivek: fill in from OpenAI's pricing page
-        "usd_per_m_output": None,
+        "usd_per_m_input": 0.10,   # checked 2026-12-16
+        "usd_per_m_output": 0.50,
     },
     "openai-large": {
         "provider": "openai",
-        "model": "gpt-6.3-astra",  # TODO vivek: confirm the exact ID on OpenAI's models page
-        "usd_per_m_input": None,
-        "usd_per_m_output": None,
+        "model": "gpt-6.3-astra",  # ID not yet confirmed on OpenAI's models page
+        "usd_per_m_input": 8.00,   # checked 2026-12-16
+        "usd_per_m_output": 40.00,
     },
 }
 
