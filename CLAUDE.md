@@ -17,4 +17,5 @@ Reusable engine + document packs (agreed 2026-12-14). `extractor/` is document-a
 - Done: invoice pack (18 synthetic invoices + ground truth, schema, prompt, rules), engine (extract with Claude + OpenAI, pack loader), run_one.py.
 - Models: claude-haiku-5-5, claude-opus-5-5, gpt-6-luna, gpt-6.3-astra (OpenAI large ID and both OpenAI prices to confirm).
 - Current Claude models reject `temperature`; we use structured output + effort "low" instead.
-- Next: eval.py (document-agnostic: field-level accuracy per model, cost, latency -> results table), then Streamlit UI.
+- Done: eval.py + extractor/evaluate.py (document-agnostic field scoring, routing check, cost, latency -> results/<type>_latest.md).
+- Next: first full eval run, explain every miss, then Streamlit UI.

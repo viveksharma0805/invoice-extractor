@@ -30,6 +30,7 @@ PDF ─► engine: LLM call with structured output ─► JSON ─► validation
 | `schema_tools.py` | Turns a pack's Pydantic model into a JSON schema both APIs accept |
 | `checks.py` | The shared shape of a validation result (`Check`) |
 | `models.py` | The 4 models compared and their prices |
+| `evaluate.py` | The eval: scores a model's output against the correct answers, field by field |
 
 **Invoice pack** (`doc_types/invoice/`)
 
@@ -40,7 +41,7 @@ PDF ─► engine: LLM call with structured output ─► JSON ─► validation
 | `rules.py` | Required fields, lines add up, subtotal + VAT = total, VAT plausible |
 | `data/` | 18 synthetic invoices with correct answers (see `data/README.md`) |
 
-`run_one.py` tries one document from the command line.
+`run_one.py` tries one document. `eval.py` runs every test document through every model and writes the results table.
 
 ## Run it (Windows PowerShell)
 
@@ -53,6 +54,10 @@ copy .env.example .env        # then paste your API keys into .env
 python run_one.py INV-10 --fake                 # free: checks the validation rules only
 python run_one.py INV-07 --model claude-small   # real call, prints cost and time
 python run_one.py C:\path\to\other.pdf          # any PDF, invoice pack by default
+
+python eval.py --fake                            # free: checks the eval itself
+python eval.py --models claude-small --only INV-01 INV-07   # cheap smoke test
+python eval.py                                   # full run: 18 invoices x 4 models, under $1
 ```
 
 ## Add a new document type
@@ -64,7 +69,11 @@ python run_one.py C:\path\to\other.pdf          # any PDF, invoice pack by defau
 
 ## Results
 
-_Coming next: eval script and model comparison table (accuracy, cost per invoice, latency)._
+`python eval.py` writes the table to `results/invoice_latest.md` and every detail to `results/runs/`.
+
+How it scores: text matches ignoring capitals and spacing, numbers within 1 cent, a missing value is only right if the answer is also missing, and line items must all match in order. "Routed correctly" means validation sent the invoice to PASS or human review as it should (INV-10 and INV-17 must FAIL).
+
+_First full run: coming next._
 
 ## Status
 
@@ -72,6 +81,7 @@ _Coming next: eval script and model comparison table (accuracy, cost per invoice
 - [x] Extractor (Claude + OpenAI) with structured output
 - [x] Validation rules
 - [x] Reusable engine: document types as plug-in packs
-- [ ] Eval script + model comparison
+- [x] Eval script
+- [ ] Model comparison (first full run)
 - [ ] Streamlit UI
 - [ ] Write-up
