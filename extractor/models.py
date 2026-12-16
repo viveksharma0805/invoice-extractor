@@ -34,7 +34,7 @@ MODELS = {
 
 
 def cost_usd(model_key: str, input_tokens: int, output_tokens: int):
-    m = MODELS[model_key]
-    if m["usd_per_m_input"] is None or m["usd_per_m_output"] is None:
+    m = MODELS.get(model_key)
+    if m is None or m["usd_per_m_input"] is None or m["usd_per_m_output"] is None:
         return None
     return (input_tokens * m["usd_per_m_input"] + output_tokens * m["usd_per_m_output"]) / 1_000_000
