@@ -20,6 +20,7 @@ class DocType:
     user_prompt: str
     rules: Callable  # rules(doc) -> list[Check]
     data_dir: Path
+    eval_rule_args: dict  # extra arguments for rules() during evals (e.g. a fixed date)
 
 
 def load(name: str) -> DocType:
@@ -31,6 +32,7 @@ def load(name: str) -> DocType:
         user_prompt=pack.USER_PROMPT,
         rules=pack.rules,
         data_dir=pack.DATA_DIR,
+        eval_rule_args=getattr(pack, "EVAL_RULE_ARGS", {}),
     )
 
 

@@ -38,7 +38,7 @@ PDF ─► engine: LLM call with structured output ─► JSON ─► validation
 |---|---|
 | `schema.py` | The invoice fields (Pydantic) |
 | `prompt.py` | Rules for the model: copy exactly, never invent, null if missing |
-| `rules.py` | Required fields, VAT number format (IE/GB), lines add up, subtotal + VAT = total, VAT plausible |
+| `rules.py` | Required fields, VAT number format (IE/GB), lines add up, subtotal + VAT = total, VAT plausible, invoice date within the last year, sensible payment terms |
 | `data/` | 28 synthetic invoices with correct answers: 18 core + 10 hard (see `data/README.md`) |
 
 `run_one.py` tries one document. `eval.py` runs every test document through every model and writes the results table.
