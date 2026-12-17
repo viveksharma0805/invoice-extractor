@@ -1,0 +1,114 @@
+{
+  "doc_type": "invoice",
+  "run": "2026-12-17_1243",
+  "summaries": [
+    {
+      "model": "openai-small",
+      "docs": 1,
+      "field_accuracy": 1.0,
+      "docs_fully_correct": 1,
+      "routing_correct": 1,
+      "errors": 0,
+      "silent_errors": 0,
+      "avg_cost_usd": 0.00016519999999999998,
+      "total_cost_usd": 0.00016519999999999998,
+      "avg_latency_s": 5.400106100016274,
+      "fully_correct_by_set": {
+        "hard": "1/1"
+      },
+      "per_field": {
+        "supplier_name": 1.0,
+        "supplier_vat_number": 1.0,
+        "invoice_number": 1.0,
+        "invoice_date": 1.0,
+        "due_date": 1.0,
+        "currency": 1.0,
+        "line_items": 1.0,
+        "subtotal": 1.0,
+        "vat_amount": 1.0,
+        "total": 1.0
+      }
+    },
+    {
+      "model": "openai-large",
+      "docs": 1,
+      "field_accuracy": 1.0,
+      "docs_fully_correct": 1,
+      "routing_correct": 1,
+      "errors": 0,
+      "silent_errors": 0,
+      "avg_cost_usd": 0.012096,
+      "total_cost_usd": 0.012096,
+      "avg_latency_s": 5.404077799990773,
+      "fully_correct_by_set": {
+        "hard": "1/1"
+      },
+      "per_field": {
+        "supplier_name": 1.0,
+        "supplier_vat_number": 1.0,
+        "invoice_number": 1.0,
+        "invoice_date": 1.0,
+        "due_date": 1.0,
+        "currency": 1.0,
+        "line_items": 1.0,
+        "subtotal": 1.0,
+        "vat_amount": 1.0,
+        "total": 1.0
+      }
+    }
+  ],
+  "scores": {
+    "openai-small": [
+      {
+        "doc": "INV-23.pdf",
+        "fields": {
+          "supplier_name": true,
+          "supplier_vat_number": true,
+          "invoice_number": true,
+          "invoice_date": true,
+          "due_date": true,
+          "currency": true,
+          "line_items": true,
+          "subtotal": true,
+          "vat_amount": true,
+          "total": true
+        },
+        "wrong": {},
+        "routing_ok": true,
+        "verdict": "pass",
+        "set": "hard",
+        "error": "",
+        "cost_usd": 0.00016519999999999998,
+        "latency_s": 5.400106100016274,
+        "input_tokens": 722,
+        "output_tokens": 186
+      }
+    ],
+    "openai-large": [
+      {
+        "doc": "INV-23.pdf",
+        "fields": {
+          "supplier_name": true,
+          "supplier_vat_number": true,
+          "invoice_number": true,
+          "invoice_date": true,
+          "due_date": true,
+          "currency": true,
+          "line_items": true,
+          "subtotal": true,
+          "vat_amount": true,
+          "total": true
+        },
+        "wrong": {},
+        "routing_ok": true,
+        "verdict": "pass",
+        "set": "hard",
+        "error": "",
+        "cost_usd": 0.012096,
+        "latency_s": 5.404077799990773,
+        "input_tokens": 722,
+        "output_tokens": 158
+      }
+    ]
+  }
+}
