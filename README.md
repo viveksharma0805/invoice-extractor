@@ -3,7 +3,7 @@
 Turn a PDF into validated JSON with **Claude** or **OpenAI**, and measure which model is good enough at what cost.
 Invoices are the first **document pack**. The engine itself knows nothing about invoices, so a new document type (receipts, purchase orders, claim forms, lease agreements) is a new folder, not a new project.
 
-Part of my AI Builder Track, Phase 1. All documents are synthetic: no client data.
+Part of my AI Builder Track, Phase 1. All documents are synthetic: no client data. **Half-page write-up: [WRITEUP.md](WRITEUP.md).**
 
 ## Why
 
@@ -115,4 +115,4 @@ What the misses taught me:
 - [x] Full run on all 28 + explain every miss
 - [x] Date plausibility rules + consistency check (`--repeat`)
 - [x] Streamlit UI
-- [ ] Write-up
+- [x] Write-up ([WRITEUP.md](WRITEUP.md))
