@@ -14,6 +14,8 @@ Rules:
   If the printed total looks wrong, still return the printed total: a separate check will flag it.
 - If a field is not printed on the document, return null. Never guess or invent a value,
   especially VAT numbers, invoice numbers and dates.
+- The invoice date may be labelled differently: Invoice Date, Date, Tax point (UK), Datum (German), Dated.
+  Use that date as invoice_date. Return null only if no issue date is printed at all.
 - Dates: convert to YYYY-MM-DD. Irish/European invoices write dates day first (30.09.26 = 2026-09-30).
 - Amounts: plain numbers, no currency symbols or thousands separators (1,234.50 -> 1234.50).
 - Line items: one entry per printed line, in order. line_total excludes VAT.
