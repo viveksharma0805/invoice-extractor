@@ -18,7 +18,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from extractor import doc_type
-from extractor.evaluate import consistency, load_truths, run_model, save, save_repeat, summarise
+from extractor.evaluate import describe_wrong, consistency, load_truths, run_model, save, save_repeat, summarise
 from extractor.extract import ExtractionResult, extract
 from extractor.models import MODELS
 
@@ -58,7 +58,8 @@ def main():
             print(f"  always right {r['always_right']}/{r['docs']} | flaky {len(r['flaky'])}"
                   f" | never right {len(r['never_right'])} | wrong but PASSED (all rounds) {r['silent_errors_total']}")
             for doc, per_run in r["flaky"].items():
-                print(f"    {doc} flaky: " + "; ".join(", ".join(w) if w else "right" for w in per_run))
+                print(f"    {doc} flaky: " + "; ".join(
+                    describe_wrong(r["details"][doc][i]) if w else "right" for i, w in enumerate(per_run)))
         if args.fake:
             print("\n(--fake run: nothing saved)")
             return

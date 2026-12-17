@@ -206,15 +206,17 @@ def consistency(model_key: str, runs: list[list[DocScore]]) -> dict:
     for scores in runs:
         for s in scores:
             by_doc.setdefault(s.doc, []).append(s)
-    always, never, flaky = [], [], {}
+    always, never, flaky, details = [], [], {}, {}
     for doc, tries in sorted(by_doc.items()):
         right = [all(s.fields.values()) and not s.error for s in tries]
         if all(right):
             always.append(doc)
         elif not any(right):
             never.append(doc)
+            details[doc] = [{"verdict": s.verdict, "wrong": s.wrong, "error": s.error} for s in tries]
         else:
             flaky[doc] = [sorted(s.wrong) or ([s.error] if s.error else []) for s in tries]
+            details[doc] = [{"verdict": s.verdict, "wrong": s.wrong, "error": s.error} for s in tries]
     all_scores = [s for scores in runs for s in scores]
     costs = [s.cost_usd for s in all_scores if s.cost_usd is not None]
     return {
@@ -224,9 +226,22 @@ def consistency(model_key: str, runs: list[list[DocScore]]) -> dict:
         "always_right": len(always),
         "flaky": flaky,                      # doc -> wrong fields in each run ([] = that run was right)
         "never_right": never,
+        "details": details,                  # doc -> per run: verdict + expected/got for each wrong field
         "silent_errors_total": sum(1 for s in all_scores if s.wrong and s.verdict == "pass"),
         "total_cost_usd": sum(costs) if costs else None,
     }
+
+
+def describe_wrong(d: dict) -> str:
+    """One wrong run in words: which fields, what we expected vs got, and whether validation caught it."""
+    if d["error"]:
+        return f"error {d['error']}"
+    parts = []
+    for f, v in d["wrong"].items():
+        exp, got = v.get("expected"), v.get("got")
+        parts.append(f"{f} (expected {exp}, got {got})" if not isinstance(exp, list) else f"{f}")
+    caught = "caught by rules" if d["verdict"] == "fail" else "PASSED, silent error"
+    return ", ".join(parts) + f" -> {caught}"
 
 
 def repeat_markdown(dt: DocType, results: list[dict], stamp: str) -> str:
@@ -243,10 +258,12 @@ def repeat_markdown(dt: DocType, results: list[dict], stamp: str) -> str:
         if r["flaky"] or r["never_right"]:
             lines += ["", f"## {r['model']}"]
             for doc, per_run in r["flaky"].items():
-                runs = "; ".join(f"run {i + 1}: {', '.join(w) if w else 'right'}" for i, w in enumerate(per_run))
+                runs = "; ".join(f"run {i + 1}: " + (describe_wrong(r["details"][doc][i]) if w else "right")
+                                 for i, w in enumerate(per_run))
                 lines.append(f"- {doc} (flaky): {runs}")
             for doc in r["never_right"]:
-                lines.append(f"- {doc}: wrong in every run")
+                runs = "; ".join(f"run {i + 1}: {describe_wrong(d)}" for i, d in enumerate(r["details"][doc]))
+                lines.append(f"- {doc} (wrong in every run): {runs}")
     return "\n".join(lines) + "\n"
 
 
