@@ -82,7 +82,7 @@ def score_one(truth: dict, result: ExtractionResult, dt: DocType) -> DocScore:
         s.fields[n] = ok
         if not ok:
             s.wrong[n] = {"expected": truth[n], "got": got[n]}
-    s.verdict = "pass" if passed(dt.rules(result.doc)) else "fail"
+    s.verdict = "pass" if passed(dt.rules(result.doc, **dt.eval_rule_args)) else "fail"
     # Correct routing: a wrongly extracted document must go to human review (FAIL);
     # a correctly extracted one must get the verdict its true data deserves.
     if s.wrong:
