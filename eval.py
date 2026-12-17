@@ -6,8 +6,9 @@ and results/runs/<type>_<time>.json (every detail, for digging into misses).
   python eval.py --fake                                   # free: checks the eval itself (should be 100%, saves nothing)
   python eval.py --models claude-small --only INV-01 INV-07   # cheap smoke test
   python eval.py                                          # all 4 models, all documents
+  python eval.py --set hard --models claude-small         # only the hard test set
 
-Rough cost of a full run (18 invoices x 4 models): under $1.
+Rough cost of a full run (28 invoices x 4 models): about $1.50.
 """
 import argparse
 import json
@@ -27,11 +28,14 @@ def main():
     p.add_argument("--type", choices=doc_type.available(), default="invoice")
     p.add_argument("--models", nargs="+", choices=list(MODELS), default=list(MODELS))
     p.add_argument("--only", nargs="+", help="only these documents, e.g. INV-01 INV-07")
+    p.add_argument("--set", help="only one test set, e.g. core or hard")
     p.add_argument("--fake", action="store_true", help="use the correct answers instead of a model (tests the eval, no cost)")
     args = p.parse_args()
 
     dt = doc_type.load(args.type)
     truths = load_truths(dt, args.only)
+    if args.set:
+        truths = [t for t in truths if t.get("set") == args.set]
     models = ["fake"] if args.fake else args.models
 
     def fake_extract(pdf, model_key, dt):
@@ -48,7 +52,10 @@ def main():
         summaries.append(s)
         cost = f"${s['total_cost_usd']:.4f}" if s["total_cost_usd"] is not None else "n/a"
         print(f"  field accuracy {s['field_accuracy']:.1%} | fully correct {s['docs_fully_correct']}/{s['docs']}"
+              f" | wrong but PASSED {s['silent_errors']}"
               f" | routed correctly {s['routing_correct']}/{s['docs']} | errors {s['errors']} | cost {cost}")
+        if s["fully_correct_by_set"]:
+            print("  fully correct by set: " + ", ".join(f"{k} {v}" for k, v in s["fully_correct_by_set"].items()))
 
     if args.fake:
         print("\n(--fake run: nothing saved, the real results file is left untouched)")

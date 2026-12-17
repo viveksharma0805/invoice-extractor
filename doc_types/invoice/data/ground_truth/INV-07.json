@@ -37,5 +37,6 @@
   "subtotal": 803.9,
   "vat_amount": 184.9,
   "total": 988.8,
-  "expected_validation": "pass"
+  "expected_validation": "pass",
+  "set": "core"
 }

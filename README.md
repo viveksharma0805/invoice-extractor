@@ -38,8 +38,8 @@ PDF ─► engine: LLM call with structured output ─► JSON ─► validation
 |---|---|
 | `schema.py` | The invoice fields (Pydantic) |
 | `prompt.py` | Rules for the model: copy exactly, never invent, null if missing |
-| `rules.py` | Required fields, lines add up, subtotal + VAT = total, VAT plausible |
-| `data/` | 18 synthetic invoices with correct answers (see `data/README.md`) |
+| `rules.py` | Required fields, VAT number format (IE/GB), lines add up, subtotal + VAT = total, VAT plausible |
+| `data/` | 28 synthetic invoices with correct answers: 18 core + 10 hard (see `data/README.md`) |
 
 `run_one.py` tries one document. `eval.py` runs every test document through every model and writes the results table.
 
@@ -57,7 +57,8 @@ python run_one.py C:\path\to\other.pdf          # any PDF, invoice pack by defau
 
 python eval.py --fake                            # free: checks the eval itself
 python eval.py --models claude-small --only INV-01 INV-07   # cheap smoke test
-python eval.py                                   # full run: 18 invoices x 4 models, under $1
+python eval.py                                   # full run: 28 invoices x 4 models, about $1.50
+python eval.py --set hard                        # only the 10 hard invoices
 ```
 
 ## Add a new document type
@@ -71,9 +72,20 @@ python eval.py                                   # full run: 18 invoices x 4 mod
 
 `python eval.py` writes the table to `results/invoice_latest.md` and every detail to `results/runs/`.
 
+The key number is **wrong but PASSED**: invoices with a wrong value that validation still let through. Those are the errors nobody would notice in production.
+
 How it scores: text matches ignoring capitals and spacing, numbers within 1 cent, a missing value is only right if the answer is also missing, and line items must all match in order. "Routed correctly" means validation sent the invoice to PASS or human review as it should (INV-10 and INV-17 must FAIL).
 
-_First full run: coming next._
+**Core set (18 clean invoices), 2026-12-16/17:** all four models scored 100%.
+
+| Model | Field accuracy | Cost per invoice |
+|---|---|---|
+| GPT-6 Luna (small) | 100% | $0.00023 |
+| Claude Haiku 5.5 (small) | 100% | $0.00046 |
+| GPT-6.3 Astra (large) | 100% | $0.0155 |
+| Claude Opus 5.5 (large) | 100% | $0.0183 |
+
+On clean invoices the large models add cost (about 40x) and no accuracy. Because every model scored 100%, the test couldn't separate them, so I added 10 hard invoices (photo, multi-page, credit note, distractor totals, ambiguous dates and more). _Full 28-invoice results: coming next._
 
 ## Status
 
@@ -82,6 +94,8 @@ _First full run: coming next._
 - [x] Validation rules
 - [x] Reusable engine: document types as plug-in packs
 - [x] Eval script
-- [ ] Model comparison (first full run)
+- [x] Model comparison on the core set
+- [x] Hard test set (10 invoices)
+- [ ] Full run on all 28 + explain every miss
 - [ ] Streamlit UI
 - [ ] Write-up

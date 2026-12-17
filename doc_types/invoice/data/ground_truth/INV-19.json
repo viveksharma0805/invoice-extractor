@@ -1,0 +1,45 @@
+{
+  "file": "INV-19.pdf",
+  "layout": "photo",
+  "set": "hard",
+  "flags": [
+    "photo"
+  ],
+  "what_makes_it_hard": "Phone photo: tilted, blurred, grainy, uneven light",
+  "supplier_name": "Liffey Office Supplies Ltd",
+  "supplier_vat_number": "IE1234567T",
+  "invoice_number": "INV-2026511",
+  "invoice_date": "2026-10-06",
+  "due_date": "2026-11-05",
+  "currency": "EUR",
+  "line_items": [
+    {
+      "description": "A4 copier paper (box of 5 reams)",
+      "quantity": 1,
+      "unit_price": 24.5,
+      "line_total": 24.5
+    },
+    {
+      "description": "Black toner cartridge",
+      "quantity": 4,
+      "unit_price": 89.0,
+      "line_total": 356.0
+    },
+    {
+      "description": "Ergonomic office chair",
+      "quantity": 1,
+      "unit_price": 245.0,
+      "line_total": 245.0
+    },
+    {
+      "description": "Whiteboard markers (pack of 12)",
+      "quantity": 1,
+      "unit_price": 11.2,
+      "line_total": 11.2
+    }
+  ],
+  "subtotal": 636.7,
+  "vat_amount": 146.45,
+  "total": 783.15,
+  "expected_validation": "pass"
+}
