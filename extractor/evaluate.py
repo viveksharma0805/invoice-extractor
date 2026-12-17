@@ -11,6 +11,10 @@ Scoring rules (kept deliberately simple and explainable):
   - numbers: equal within 1 cent
   - missing: correct only if the answer is also missing (null)
   - lists (e.g. line items): correct only if every item matches, in order
+
+The most important number is "wrong but PASSED": documents with a wrong field
+that validation still let through. Those are the errors nobody would see in
+production. A wrong field that validation sent to human review is caught.
 """
 import json
 import time
@@ -56,6 +60,7 @@ class DocScore:
     wrong: dict = field(default_factory=dict)    # field name -> {"expected", "got"}
     routing_ok: bool = False                     # did validation PASS/FAIL as expected?
     verdict: str = ""
+    set: str = ""                                # e.g. "core" or "hard", from the ground truth
     error: str = ""
     cost_usd: float | None = None
     latency_s: float = 0.0
@@ -64,7 +69,7 @@ class DocScore:
 
 
 def score_one(truth: dict, result: ExtractionResult, dt: DocType) -> DocScore:
-    s = DocScore(doc=truth["file"], cost_usd=result.cost_usd, latency_s=result.latency_s,
+    s = DocScore(doc=truth["file"], set=truth.get("set", ""), cost_usd=result.cost_usd, latency_s=result.latency_s,
                  input_tokens=result.input_tokens, output_tokens=result.output_tokens)
     names = list(dt.schema.model_fields)
     if result.error or result.doc is None:
@@ -122,22 +127,32 @@ def summarise(model_key: str, scores: list[DocScore]) -> dict:
         "docs_fully_correct": sum(all(s.fields.values()) for s in scores),
         "routing_correct": sum(s.routing_ok for s in scores),
         "errors": n - len(ok_runs),
+        "silent_errors": sum(1 for s in scores if s.wrong and s.verdict == "pass"),
         "avg_cost_usd": sum(costs) / len(costs) if costs else None,
         "total_cost_usd": sum(costs) if costs else None,
         "avg_latency_s": sum(s.latency_s for s in ok_runs) / len(ok_runs) if ok_runs else None,
+        "fully_correct_by_set": {st: f"{sum(all(s.fields.values()) for s in scores if s.set == st)}/"
+                                     f"{sum(1 for s in scores if s.set == st)}"
+                                 for st in sorted({s.set for s in scores if s.set})},
         "per_field": {f: sum(s.fields[f] for s in scores) / n for f in field_names} if n else {},
     }
 
 
 def to_markdown(dt: DocType, summaries: list[dict], all_scores: dict[str, list[DocScore]], stamp: str) -> str:
     out = [f"# Eval results: {dt.name}", "", f"Run: {stamp} · {summaries[0]['docs'] if summaries else 0} test documents", ""]
-    out += ["| Model | Field accuracy | Docs 100% correct | Routed correctly | Errors | Avg cost / doc | Avg time |",
-            "|---|---|---|---|---|---|---|"]
+    out += ["| Model | Field accuracy | Docs 100% correct | Wrong but PASSED | Routed correctly | Errors | Avg cost / doc | Avg time |",
+            "|---|---|---|---|---|---|---|---|"]
     for s in summaries:
         cost = f"${s['avg_cost_usd']:.5f}" if s["avg_cost_usd"] is not None else "n/a"
         lat = f"{s['avg_latency_s']:.1f} s" if s["avg_latency_s"] is not None else "n/a"
-        out.append(f"| {s['model']} | {s['field_accuracy']:.1%} | {s['docs_fully_correct']}/{s['docs']} | "
+        out.append(f"| {s['model']} | {s['field_accuracy']:.1%} | {s['docs_fully_correct']}/{s['docs']} | {s['silent_errors']} | "
                    f"{s['routing_correct']}/{s['docs']} | {s['errors']} | {cost} | {lat} |")
+    sets = list(summaries[0]["fully_correct_by_set"]) if summaries else []
+    if sets:
+        out += ["", "## Documents fully correct, by test set", "", "| Model | " + " | ".join(sets) + " |",
+                "|---|" + "---|" * len(sets)]
+        for s in summaries:
+            out.append(f"| {s['model']} | " + " | ".join(s["fully_correct_by_set"][st] for st in sets) + " |")
     if summaries and summaries[0]["per_field"]:
         fields = list(summaries[0]["per_field"])
         out += ["", "## Accuracy per field", "", "| Field | " + " | ".join(s["model"] for s in summaries) + " |",
@@ -155,7 +170,12 @@ def to_markdown(dt: DocType, summaries: list[dict], all_scores: dict[str, list[D
                 out.append(f"- **{model} · {s.doc} · {f}**: expected `{json.dumps(d['expected'])[:120]}`, "
                            f"got `{json.dumps(d['got'])[:120]}`")
                 misses += 1
-            if not s.error and not s.routing_ok:
+            if s.wrong and s.verdict == "pass":
+                out.append(f"- **{model} · {s.doc}**: ⚠️ wrong but PASSED validation (silent error)")
+                misses += 1
+            elif s.wrong and s.verdict == "fail":
+                out.append(f"- **{model} · {s.doc}**: wrong, but validation caught it (sent to human review)")
+            elif not s.error and not s.routing_ok:
                 out.append(f"- **{model} · {s.doc}**: validation said {s.verdict.upper()}, expected the opposite")
                 misses += 1
     if not misses:

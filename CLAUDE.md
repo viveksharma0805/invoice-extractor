@@ -13,9 +13,11 @@ Invoice Extractor, Phase 1 of vivek's AI Builder Track (roadmap v2). PDF invoice
 ## Design
 Reusable engine + document packs (agreed 2026-12-14). `extractor/` is document-agnostic and must never import from or mention a specific pack. Each document type lives in `doc_types/<name>/` (schema.py, prompt.py, rules.py, data/, __init__.py exporting NAME, SCHEMA, SYSTEM_PROMPT, USER_PROMPT, rules, DATA_DIR). Invoices are pack #1. Keep it light: no logins, database or product features (those come in Phases 4 and 8).
 
-## Current state (2026-12-14)
+## Current state (2026-12-17)
 - Done: invoice pack (18 synthetic invoices + ground truth, schema, prompt, rules), engine (extract with Claude + OpenAI, pack loader), run_one.py.
 - Models: claude-haiku-5-5, claude-opus-5-5, gpt-6-luna, gpt-6.3-astra (OpenAI large ID and both OpenAI prices to confirm).
 - Current Claude models reject `temperature`; we use structured output + effort "low" instead.
 - Done: eval.py + extractor/evaluate.py (document-agnostic field scoring, routing check, cost, latency -> results/<type>_latest.md).
-- Next: first full eval run, explain every miss, then Streamlit UI.
+- Core eval (2026-12-16/17): all 4 models 100% on 18 clean invoices (ceiling effect). Luna $0.00023, Haiku $0.00046, Astra $0.0155, Opus $0.0183 per invoice.
+- Added hard set INV-19..28 ("set": "hard"); eval reports per set and "wrong but PASSED" (silent errors). Rules accept GB VAT numbers and negative (credit note) amounts.
+- Next: full run on all 28, explain every miss, then Streamlit UI.

@@ -1,0 +1,39 @@
+{
+  "file": "INV-24.pdf",
+  "layout": "statement",
+  "set": "hard",
+  "flags": [
+    "distractor_totals"
+  ],
+  "what_makes_it_hard": "Shows previous balance and balance due; the invoice total is a different number",
+  "supplier_name": "Shannon Cloud Services",
+  "supplier_vat_number": "IE3344556W",
+  "invoice_number": "INV-2026815",
+  "invoice_date": "2026-11-01",
+  "due_date": "2026-12-01",
+  "currency": "EUR",
+  "line_items": [
+    {
+      "description": "Managed hosting - monthly",
+      "quantity": 1,
+      "unit_price": 320.0,
+      "line_total": 320.0
+    },
+    {
+      "description": "Backup storage 1TB",
+      "quantity": 3,
+      "unit_price": 45.0,
+      "line_total": 135.0
+    },
+    {
+      "description": "Support hours",
+      "quantity": 1,
+      "unit_price": 85.0,
+      "line_total": 85.0
+    }
+  ],
+  "subtotal": 540.0,
+  "vat_amount": 124.2,
+  "total": 664.2,
+  "expected_validation": "pass"
+}

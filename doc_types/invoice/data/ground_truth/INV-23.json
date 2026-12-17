@@ -1,0 +1,40 @@
+{
+  "file": "INV-23.pdf",
+  "layout": "foreign",
+  "set": "hard",
+  "flags": [
+    "gbp",
+    "uk_vat"
+  ],
+  "what_makes_it_hard": "UK supplier: pounds, 20% VAT, GB VAT number",
+  "supplier_name": "Thames Valley Software Ltd",
+  "supplier_vat_number": "GB123456789",
+  "invoice_number": "TVS-88213",
+  "invoice_date": "2026-10-15",
+  "due_date": "2026-11-14",
+  "currency": "GBP",
+  "line_items": [
+    {
+      "description": "Software licence - monthly",
+      "quantity": 1,
+      "unit_price": 320.0,
+      "line_total": 320.0
+    },
+    {
+      "description": "Backup storage 1TB",
+      "quantity": 4,
+      "unit_price": 45.0,
+      "line_total": 180.0
+    },
+    {
+      "description": "Support hours",
+      "quantity": 3,
+      "unit_price": 85.0,
+      "line_total": 255.0
+    }
+  ],
+  "subtotal": 755.0,
+  "vat_amount": 151.0,
+  "total": 906.0,
+  "expected_validation": "pass"
+}

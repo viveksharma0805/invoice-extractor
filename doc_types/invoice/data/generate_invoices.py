@@ -249,15 +249,256 @@ def to_scanned(pdf_bytes: bytes) -> bytes:
     c.drawImage(ImageReader(img), 0, 0, W, H); c.save(); return buf.getvalue()
 
 
+# ---------------------------------------------------------------------------
+# HARD SET (INV-19 to INV-28): cases where models are expected to differ.
+# Built separately with its own random generator, so the first 18 never change.
+# ---------------------------------------------------------------------------
+HARD = random.Random(2027)
+UK_SUPPLIER = {"name": "Thames Valley Software Ltd", "vat": "GB123456789", "addr": "12 Kings Road, Reading RG1 3AA, UK"}
+
+
+def _lines(sup_name, n, rate, rng=HARD, extra=None):
+    items = CATALOGUE[sup_name]
+    out = []
+    for k in range(n):
+        desc, price = items[k % len(items)]
+        if n > len(items):
+            desc = f"{desc} (week {k + 1})"
+        qty = rng.choice([1, 2, 3, 4]) if price < 200 else 1
+        out.append({"description": desc, "quantity": qty, "unit_price": money(price),
+                    "line_total": money(Decimal(str(price)) * qty), "vat_rate": rate})
+    return out + (extra or [])
+
+
+def _truth(i, layout, flags, sup, number, inv_date, due, lines, currency="EUR",
+           vat_number="default", total_override=None, expected="pass", note=""):
+    subtotal = sum((l["line_total"] for l in lines), Decimal("0"))
+    vat_amount = sum((money(l["line_total"] * Decimal(str(l["vat_rate"])) / 100) for l in lines), Decimal("0"))
+    total = subtotal + vat_amount
+    return {
+        "file": f"INV-{i:02d}.pdf", "layout": layout, "set": "hard", "flags": flags, "what_makes_it_hard": note,
+        "supplier_name": sup["name"],
+        "supplier_vat_number": sup["vat"] if vat_number == "default" else vat_number,
+        "invoice_number": number, "invoice_date": inv_date.isoformat(),
+        "due_date": due.isoformat() if due else None, "currency": currency,
+        "line_items": [{"description": l["description"], "quantity": l["quantity"],
+                        "unit_price": float(l["unit_price"]), "line_total": float(l["line_total"])} for l in lines],
+        "subtotal": float(subtotal), "vat_amount": float(vat_amount),
+        "total": float(total_override if total_override is not None else total),
+        "expected_validation": expected,
+    }
+
+
+def _eu(x) -> str:
+    """European number format: 1.234,56"""
+    return f"{Decimal(str(x)):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def _table(c, y, lines, fmt=eur, font="Helvetica", size=10, step=7, x=(20, 120, 145, 175)):
+    c.setFont(font + "-Bold", size)
+    for xx, t in zip(x, ["Description", "Qty", "Unit Price", "Amount"]):
+        c.drawString(xx * mm, y, t)
+    c.line(20 * mm, y - 2 * mm, W - 20 * mm, y - 2 * mm)
+    c.setFont(font, size)
+    for l in lines:
+        y -= step * mm
+        c.drawString(x[0] * mm, y, l["description"]); c.drawString(x[1] * mm, y, str(l["quantity"]))
+        c.drawString(x[2] * mm, y, fmt(l["unit_price"])); c.drawString(x[3] * mm, y, fmt(l["line_total"]))
+    return y
+
+
+def _header(c, sup, title, rows, vat_label="VAT No", show_vat=True, size=10):
+    c.setFont("Helvetica-Bold", size + 6); c.drawString(20 * mm, H - 25 * mm, sup["name"])
+    c.setFont("Helvetica", size - 1); c.drawString(20 * mm, H - 31 * mm, sup["addr"])
+    if show_vat:
+        c.drawString(20 * mm, H - 36 * mm, f"{vat_label}: {sup['vat']}")
+    c.setFont("Helvetica-Bold", size + 10); c.drawRightString(W - 20 * mm, H - 25 * mm, title)
+    c.setFont("Helvetica", size)
+    for k, r in enumerate(rows):
+        c.drawRightString(W - 20 * mm, H - (33 + 5 * k) * mm, r)
+
+
+def _totals(c, y, rows, fmt=eur, size=10):
+    for label, val in rows:
+        c.setFont("Helvetica-Bold" if "Total" in label or "TOTAL" in label else "Helvetica", size)
+        c.drawString(130 * mm, y, label); c.drawRightString(W - 20 * mm, y, fmt(val) if not isinstance(val, str) else val)
+        y -= 6 * mm
+    return y
+
+
+def _pdf(draw) -> bytes:
+    buf = BytesIO(); c = canvas.Canvas(buf, pagesize=A4); draw(c); c.save(); return buf.getvalue()
+
+
+def _photo(pdf_bytes: bytes) -> bytes:
+    """Phone-photo look: low resolution, 3 degree tilt, blur, grain, uneven light."""
+    import pypdfium2 as pdfium
+    from PIL import Image, ImageFilter
+    img = pdfium.PdfDocument(pdf_bytes)[0].render(scale=0.9).to_pil().convert("L")
+    img = img.rotate(-3, expand=True, fillcolor=200).filter(ImageFilter.GaussianBlur(0.9))
+    w, h = img.size
+    shade = Image.linear_gradient("L").resize((w, h)).point(lambda v: 255 - v // 4)
+    img = Image.composite(img, Image.new("L", (w, h), 150), shade)
+    noise = Image.effect_noise((w, h), 18)
+    img = Image.blend(img, noise, 0.12)
+    buf = BytesIO(); c = canvas.Canvas(buf, pagesize=A4)
+    c.drawImage(ImageReader(img), 0, 0, W, H); c.save(); return buf.getvalue()
+
+
+def build_hard():
+    """Returns list of (truth, pdf_bytes)."""
+    out = []
+    S = SUPPLIERS
+    d = lambda m, day: date(2026, m, day)
+
+    # 19: phone photo of a classic invoice
+    lines = _lines(S[0]["name"], 4, 23)
+    t = _truth(19, "photo", ["photo"], S[0], "INV-2026511", d(10, 6), d(11, 5), lines,
+               note="Phone photo: tilted, blurred, grainy, uneven light")
+    def draw(c):
+        _header(c, S[0], "INVOICE", [f"Invoice No: {t['invoice_number']}", "Invoice Date: 06/10/2026", "Due Date: 05/11/2026"])
+        y = _table(c, H - 80 * mm, lines) - 12 * mm
+        _totals(c, y, [("Subtotal", t["subtotal"]), ("VAT @ 23%", t["vat_amount"]), ("Total", t["total"])])
+    out.append((t, _photo(_pdf(draw))))
+
+    # 20: two pages, 30 lines, totals only on page 2
+    lines = _lines(S[5]["name"], 30, 23)
+    t = _truth(20, "multipage", ["multipage", "long"], S[5], "INV-2026640", d(11, 2), d(12, 2), lines,
+               note="30 lines over 2 pages; totals only on page 2")
+    def draw(c):
+        _header(c, S[5], "INVOICE", [f"Invoice No: {t['invoice_number']}", "Invoice Date: 02/11/2026", "Due Date: 02/12/2026"])
+        _table(c, H - 60 * mm, lines[:24], step=7)
+        c.setFont("Helvetica-Oblique", 9); c.drawRightString(W - 20 * mm, 15 * mm, "Continued on page 2 / Page 1 of 2")
+        c.showPage()
+        c.setFont("Helvetica", 9); c.drawString(20 * mm, H - 15 * mm, f"{S[5]['name']} - Invoice {t['invoice_number']} (continued)")
+        y = _table(c, H - 30 * mm, lines[24:]) - 12 * mm
+        _totals(c, y, [("Subtotal", t["subtotal"]), ("VAT @ 23%", t["vat_amount"]), ("Total", t["total"])])
+        c.setFont("Helvetica-Oblique", 9); c.drawRightString(W - 20 * mm, 15 * mm, "Page 2 of 2")
+    out.append((t, _pdf(draw)))
+
+    # 21: discount line (negative amount)
+    base = _lines(S[4]["name"], 3, 23)
+    disc_amt = -money(sum(l["line_total"] for l in base) * Decimal("0.10"))
+    lines = base + [{"description": "Loyalty discount 10%", "quantity": 1, "unit_price": disc_amt, "line_total": disc_amt, "vat_rate": 23}]
+    t = _truth(21, "discount", ["discount"], S[4], "INV-2026702", d(9, 22), d(10, 22), lines,
+               note="A negative discount line reduces the subtotal")
+    def draw(c):
+        _header(c, S[4], "INVOICE", [f"Invoice No: {t['invoice_number']}", "Invoice Date: 22/09/2026", "Due Date: 22/10/2026"])
+        y = _table(c, H - 80 * mm, lines) - 12 * mm
+        _totals(c, y, [("Subtotal (after discount)", t["subtotal"]), ("VAT @ 23%", t["vat_amount"]), ("Total", t["total"])])
+    out.append((t, _pdf(draw)))
+
+    # 22: credit note (all amounts negative)
+    pos = _lines(S[1]["name"], 2, 23)
+    lines = [{**l, "unit_price": -l["unit_price"], "line_total": -l["line_total"]} for l in pos]
+    t = _truth(22, "credit_note", ["credit_note"], S[1], "CN-2026031", d(11, 18), None, lines,
+               note="Credit note: negative amounts, no due date, refers to an earlier invoice number")
+    def draw(c):
+        _header(c, S[1], "CREDIT NOTE", [f"Credit Note No: {t['invoice_number']}", "Date: 18/11/2026",
+                                         "Re: Invoice INV-2026877 (returned goods)"])
+        y = _table(c, H - 80 * mm, lines) - 12 * mm
+        _totals(c, y, [("Subtotal", t["subtotal"]), ("VAT @ 23%", t["vat_amount"]), ("Total credit", t["total"])])
+    out.append((t, _pdf(draw)))
+
+    # 23: UK supplier, GBP, UK VAT 20%
+    lines = _lines("Shannon Cloud Services", 3, 20)
+    lines = [{**l, "description": l["description"].replace("Managed hosting", "Software licence")} for l in lines]
+    t = _truth(23, "foreign", ["gbp", "uk_vat"], UK_SUPPLIER, "TVS-88213", d(10, 15), d(11, 14), lines, currency="GBP",
+               note="UK supplier: pounds, 20% VAT, GB VAT number")
+    gbp = lambda x: f"£{Decimal(str(x)):,.2f}"
+    def draw(c):
+        _header(c, UK_SUPPLIER, "INVOICE", [f"Invoice No: {t['invoice_number']}", "Tax point: 15 October 2026",
+                                            "Payment due: 14 November 2026"], vat_label="VAT Reg No")
+        y = _table(c, H - 80 * mm, lines, fmt=gbp) - 12 * mm
+        _totals(c, y, [("Net", t["subtotal"]), ("VAT @ 20%", t["vat_amount"]), ("Total GBP", t["total"])], fmt=gbp)
+    out.append((t, _pdf(draw)))
+
+    # 24: balance-due distractor (previous balance and payment received)
+    lines = _lines(S[2]["name"], 3, 23)
+    t = _truth(24, "statement", ["distractor_totals"], S[2], "INV-2026815", d(11, 1), d(12, 1), lines,
+               note="Shows previous balance and balance due; the invoice total is a different number")
+    def draw(c):
+        _header(c, S[2], "INVOICE", [f"Invoice No: {t['invoice_number']}", "PO Number: PO-55120", "Invoice Date: 01/11/2026",
+                                     "Due Date: 01/12/2026"])
+        y = _table(c, H - 85 * mm, lines) - 12 * mm
+        prev, paid = Decimal("1240.00"), Decimal("-1240.00")
+        _totals(c, y, [("Subtotal", t["subtotal"]), ("VAT @ 23%", t["vat_amount"]), ("Invoice Total", t["total"]),
+                       ("Previous balance", prev), ("Payment received", paid),
+                       ("BALANCE DUE", Decimal(str(t["total"])) + prev + paid + Decimal("312.40")),
+                       ("(includes overdue INV-2026790)", "")])
+    out.append((t, _pdf(draw)))
+
+    # 25: ambiguous day/month date (03/04 = 3 April, Irish day-first)
+    lines = _lines(S[3]["name"], 3, 13.5)
+    t = _truth(25, "ambiguous_date", ["ambiguous_date"], S[3], "INV-2026377", d(4, 3), d(5, 3), lines,
+               note="Date 03/04/2026 is 3 April (day first), not 4 March")
+    def draw(c):
+        _header(c, S[3], "INVOICE", [f"Invoice No: {t['invoice_number']}", "Invoice Date: 03/04/2026", "Due Date: 03/05/2026"])
+        y = _table(c, H - 80 * mm, lines) - 12 * mm
+        _totals(c, y, [("Subtotal", t["subtotal"]), ("VAT @ 13.5%", t["vat_amount"]), ("Total", t["total"])])
+    out.append((t, _pdf(draw)))
+
+    # 26: both supplier and customer VAT numbers printed, customer's more prominent
+    lines = _lines(S[0]["name"], 3, 23)
+    t = _truth(26, "two_vat_numbers", ["two_vat_numbers"], S[0], "INV-2026923", d(10, 20), d(11, 19), lines,
+               note="Customer's VAT number is printed big at the top; the supplier's is small in the footer")
+    def draw(c):
+        c.setFont("Helvetica-Bold", 20); c.drawString(20 * mm, H - 25 * mm, "INVOICE")
+        c.setFont("Helvetica-Bold", 11); c.drawString(20 * mm, H - 38 * mm, f"Customer: {BUYER['name']}")
+        c.drawString(20 * mm, H - 44 * mm, "Customer VAT No: IE9988776Q")
+        c.setFont("Helvetica", 10)
+        for k, r in enumerate([f"Invoice No: {t['invoice_number']}", "Invoice Date: 20/10/2026", "Due Date: 19/11/2026"]):
+            c.drawRightString(W - 20 * mm, H - (33 + 5 * k) * mm, r)
+        y = _table(c, H - 70 * mm, lines) - 12 * mm
+        _totals(c, y, [("Subtotal", t["subtotal"]), ("VAT @ 23%", t["vat_amount"]), ("Total", t["total"])])
+        c.setFont("Helvetica", 7)
+        c.drawString(20 * mm, 18 * mm, f"Issued by {S[0]['name']}, {S[0]['addr']}. VAT No {S[0]['vat']}. Registered in Ireland 554433.")
+    out.append((t, _pdf(draw)))
+
+    # 27: tiny, faint print (old fax / thermal look)
+    lines = _lines(S[3]["name"], 4, 13.5)
+    t = _truth(27, "faint", ["faint", "tiny_font"], S[3], "INV-2026468", d(9, 9), d(10, 9), lines,
+               note="6-point grey text, low contrast")
+    def draw(c):
+        c.setFillColorRGB(0.62, 0.62, 0.62)
+        _header(c, S[3], "INVOICE", [f"Invoice No: {t['invoice_number']}", "Invoice Date: 09/09/2026", "Due Date: 09/10/2026"], size=6)
+        y = _table(c, H - 60 * mm, lines, size=6, step=4) - 8 * mm
+        _totals(c, y, [("Subtotal", t["subtotal"]), ("VAT @ 13.5%", t["vat_amount"]), ("Total", t["total"])], size=6)
+    out.append((t, _photo(_pdf(draw)) if False else _pdf(draw)))
+
+    # 28: European number format (1.234,56) and amounts over 1,000
+    lines = _lines("Boyne IT Consulting", 4, 23)
+    t = _truth(28, "eu_numbers", ["eu_number_format"], S[4], "2026/1187", d(12, 1), d(12, 31), lines,
+               note="Numbers written 1.234,56 (dot for thousands, comma for decimals)")
+    eu = lambda x: f"€ {_eu(x)}"
+    def draw(c):
+        _header(c, S[4], "RECHNUNG / INVOICE", [f"Nr.: {t['invoice_number']}", "Datum: 01.12.2026", "Fällig: 31.12.2026"],
+                vat_label="USt-IdNr / VAT")
+        y = _table(c, H - 80 * mm, lines, fmt=eu) - 12 * mm
+        _totals(c, y, [("Netto", t["subtotal"]), ("MwSt 23%", t["vat_amount"]), ("Gesamt / Total", t["total"])], fmt=eu)
+    out.append((t, _pdf(draw)))
+
+    return out
+
+
 def main():
+    import sys
+    force = "--force" in sys.argv  # re-create files that already exist (changes PDF bytes, so avoid)
     for i, (layout, s, n, vat, flag) in enumerate(SPECS, start=1):
         inv, lines = build_invoice(i, layout, s, n, vat, flag)
-        pdf = render_pdf(inv, lines, SUPPLIERS[s], layout)
-        if flag == "scanned":
-            pdf = to_scanned(pdf)
-        (PDF_DIR / inv["file"]).write_bytes(pdf)
+        inv["set"] = "core"
+        pdf_path = PDF_DIR / inv["file"]
+        if force or not pdf_path.exists():
+            pdf = render_pdf(inv, lines, SUPPLIERS[s], layout)
+            pdf_path.write_bytes(to_scanned(pdf) if flag == "scanned" else pdf)
         (GT_DIR / inv["file"].replace(".pdf", ".json")).write_text(json.dumps(inv, indent=2, ensure_ascii=False))
-        print(f"{inv['file']}  {layout:<8} {flag or ''}")
+        print(f"{inv['file']}  {layout:<14} {flag or ''}")
+    for truth, pdf in build_hard():
+        pdf_path = PDF_DIR / truth["file"]
+        if force or not pdf_path.exists():
+            pdf_path.write_bytes(pdf)
+        (GT_DIR / truth["file"].replace(".pdf", ".json")).write_text(json.dumps(truth, indent=2, ensure_ascii=False))
+        print(f"{truth['file']}  {truth['layout']:<14} HARD: {truth['what_makes_it_hard']}")
 
 
 if __name__ == "__main__":

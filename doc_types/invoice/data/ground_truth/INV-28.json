@@ -1,0 +1,45 @@
+{
+  "file": "INV-28.pdf",
+  "layout": "eu_numbers",
+  "set": "hard",
+  "flags": [
+    "eu_number_format"
+  ],
+  "what_makes_it_hard": "Numbers written 1.234,56 (dot for thousands, comma for decimals)",
+  "supplier_name": "Boyne IT Consulting",
+  "supplier_vat_number": "IE7788990P",
+  "invoice_number": "2026/1187",
+  "invoice_date": "2026-12-01",
+  "due_date": "2026-12-31",
+  "currency": "EUR",
+  "line_items": [
+    {
+      "description": "Consulting day rate",
+      "quantity": 1,
+      "unit_price": 750.0,
+      "line_total": 750.0
+    },
+    {
+      "description": "Laptop setup",
+      "quantity": 1,
+      "unit_price": 95.0,
+      "line_total": 95.0
+    },
+    {
+      "description": "Network audit",
+      "quantity": 1,
+      "unit_price": 1200.0,
+      "line_total": 1200.0
+    },
+    {
+      "description": "Remote support hours",
+      "quantity": 2,
+      "unit_price": 70.0,
+      "line_total": 140.0
+    }
+  ],
+  "subtotal": 2185.0,
+  "vat_amount": 502.55,
+  "total": 2687.55,
+  "expected_validation": "pass"
+}

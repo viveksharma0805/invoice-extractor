@@ -18,7 +18,10 @@ from .schema import Invoice
 TOLERANCE = 0.02  # allow 2 cents of rounding difference
 MAX_VAT_RATE = 0.23  # Irish standard rate; no line can be taxed higher
 REQUIRED = ["supplier_name", "supplier_vat_number", "invoice_number", "invoice_date", "total"]
-IE_VAT_PATTERN = re.compile(r"^IE\d{7}[A-Z]{1,2}$")
+VAT_PATTERNS = {  # supplier VAT number formats we accept
+    "IE": re.compile(r"^IE\d{7}[A-Z]{1,2}$"),
+    "GB": re.compile(r"^GB\d{9}$"),
+}
 
 
 def rules(inv: Invoice) -> list[Check]:
@@ -29,7 +32,8 @@ def rules(inv: Invoice) -> list[Check]:
                         f"missing: {', '.join(missing)}" if missing else "all present"))
 
     if inv.supplier_vat_number:
-        ok = bool(IE_VAT_PATTERN.match(inv.supplier_vat_number.replace(" ", "")))
+        vat_no = inv.supplier_vat_number.replace(" ", "").upper()
+        ok = any(p.match(vat_no) for p in VAT_PATTERNS.values())
         checks.append(Check("vat_number_format", ok, inv.supplier_vat_number))
 
     if inv.line_items and inv.subtotal is not None:
@@ -46,7 +50,8 @@ def rules(inv: Invoice) -> list[Check]:
         expected = round(inv.subtotal + inv.vat_amount, 2)
         checks.append(Check("subtotal_plus_vat_equals_total", abs(expected - inv.total) <= TOLERANCE,
                             f"{inv.subtotal:.2f} + {inv.vat_amount:.2f} = {expected:.2f}, printed {inv.total:.2f}"))
-        ok = 0 <= inv.vat_amount <= inv.subtotal * MAX_VAT_RATE + TOLERANCE
+        # abs(): credit notes have negative amounts, and VAT must still be at most 23% of the net
+        ok = abs(inv.vat_amount) <= abs(inv.subtotal) * MAX_VAT_RATE + TOLERANCE
         checks.append(Check("vat_amount_plausible", ok, f"VAT {inv.vat_amount:.2f} on {inv.subtotal:.2f}"))
 
     return checks

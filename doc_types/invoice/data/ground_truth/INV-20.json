@@ -1,0 +1,202 @@
+{
+  "file": "INV-20.pdf",
+  "layout": "multipage",
+  "set": "hard",
+  "flags": [
+    "multipage",
+    "long"
+  ],
+  "what_makes_it_hard": "30 lines over 2 pages; totals only on page 2",
+  "supplier_name": "Lee Valley Facilities",
+  "supplier_vat_number": "IE2468135M",
+  "invoice_number": "INV-2026640",
+  "invoice_date": "2026-11-02",
+  "due_date": "2026-12-02",
+  "currency": "EUR",
+  "line_items": [
+    {
+      "description": "Office cleaning - weekly (week 1)",
+      "quantity": 1,
+      "unit_price": 180.0,
+      "line_total": 180.0
+    },
+    {
+      "description": "Window cleaning (week 2)",
+      "quantity": 3,
+      "unit_price": 95.0,
+      "line_total": 285.0
+    },
+    {
+      "description": "Waste collection (week 3)",
+      "quantity": 4,
+      "unit_price": 60.0,
+      "line_total": 240.0
+    },
+    {
+      "description": "Deep carpet clean (week 4)",
+      "quantity": 1,
+      "unit_price": 340.0,
+      "line_total": 340.0
+    },
+    {
+      "description": "Office cleaning - weekly (week 5)",
+      "quantity": 2,
+      "unit_price": 180.0,
+      "line_total": 360.0
+    },
+    {
+      "description": "Window cleaning (week 6)",
+      "quantity": 4,
+      "unit_price": 95.0,
+      "line_total": 380.0
+    },
+    {
+      "description": "Waste collection (week 7)",
+      "quantity": 2,
+      "unit_price": 60.0,
+      "line_total": 120.0
+    },
+    {
+      "description": "Deep carpet clean (week 8)",
+      "quantity": 1,
+      "unit_price": 340.0,
+      "line_total": 340.0
+    },
+    {
+      "description": "Office cleaning - weekly (week 9)",
+      "quantity": 3,
+      "unit_price": 180.0,
+      "line_total": 540.0
+    },
+    {
+      "description": "Window cleaning (week 10)",
+      "quantity": 2,
+      "unit_price": 95.0,
+      "line_total": 190.0
+    },
+    {
+      "description": "Waste collection (week 11)",
+      "quantity": 3,
+      "unit_price": 60.0,
+      "line_total": 180.0
+    },
+    {
+      "description": "Deep carpet clean (week 12)",
+      "quantity": 1,
+      "unit_price": 340.0,
+      "line_total": 340.0
+    },
+    {
+      "description": "Office cleaning - weekly (week 13)",
+      "quantity": 3,
+      "unit_price": 180.0,
+      "line_total": 540.0
+    },
+    {
+      "description": "Window cleaning (week 14)",
+      "quantity": 1,
+      "unit_price": 95.0,
+      "line_total": 95.0
+    },
+    {
+      "description": "Waste collection (week 15)",
+      "quantity": 3,
+      "unit_price": 60.0,
+      "line_total": 180.0
+    },
+    {
+      "description": "Deep carpet clean (week 16)",
+      "quantity": 1,
+      "unit_price": 340.0,
+      "line_total": 340.0
+    },
+    {
+      "description": "Office cleaning - weekly (week 17)",
+      "quantity": 3,
+      "unit_price": 180.0,
+      "line_total": 540.0
+    },
+    {
+      "description": "Window cleaning (week 18)",
+      "quantity": 1,
+      "unit_price": 95.0,
+      "line_total": 95.0
+    },
+    {
+      "description": "Waste collection (week 19)",
+      "quantity": 3,
+      "unit_price": 60.0,
+      "line_total": 180.0
+    },
+    {
+      "description": "Deep carpet clean (week 20)",
+      "quantity": 1,
+      "unit_price": 340.0,
+      "line_total": 340.0
+    },
+    {
+      "description": "Office cleaning - weekly (week 21)",
+      "quantity": 3,
+      "unit_price": 180.0,
+      "line_total": 540.0
+    },
+    {
+      "description": "Window cleaning (week 22)",
+      "quantity": 4,
+      "unit_price": 95.0,
+      "line_total": 380.0
+    },
+    {
+      "description": "Waste collection (week 23)",
+      "quantity": 2,
+      "unit_price": 60.0,
+      "line_total": 120.0
+    },
+    {
+      "description": "Deep carpet clean (week 24)",
+      "quantity": 1,
+      "unit_price": 340.0,
+      "line_total": 340.0
+    },
+    {
+      "description": "Office cleaning - weekly (week 25)",
+      "quantity": 2,
+      "unit_price": 180.0,
+      "line_total": 360.0
+    },
+    {
+      "description": "Window cleaning (week 26)",
+      "quantity": 3,
+      "unit_price": 95.0,
+      "line_total": 285.0
+    },
+    {
+      "description": "Waste collection (week 27)",
+      "quantity": 3,
+      "unit_price": 60.0,
+      "line_total": 180.0
+    },
+    {
+      "description": "Deep carpet clean (week 28)",
+      "quantity": 1,
+      "unit_price": 340.0,
+      "line_total": 340.0
+    },
+    {
+      "description": "Office cleaning - weekly (week 29)",
+      "quantity": 2,
+      "unit_price": 180.0,
+      "line_total": 360.0
+    },
+    {
+      "description": "Window cleaning (week 30)",
+      "quantity": 4,
+      "unit_price": 95.0,
+      "line_total": 380.0
+    }
+  ],
+  "subtotal": 9090.0,
+  "vat_amount": 2090.7,
+  "total": 11180.7,
+  "expected_validation": "pass"
+}

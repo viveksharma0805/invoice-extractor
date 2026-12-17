@@ -1,0 +1,33 @@
+{
+  "file": "INV-22.pdf",
+  "layout": "credit_note",
+  "set": "hard",
+  "flags": [
+    "credit_note"
+  ],
+  "what_makes_it_hard": "Credit note: negative amounts, no due date, refers to an earlier invoice number",
+  "supplier_name": "Wicklow Print & Design",
+  "supplier_vat_number": "IE9876543K",
+  "invoice_number": "CN-2026031",
+  "invoice_date": "2026-11-18",
+  "due_date": null,
+  "currency": "EUR",
+  "line_items": [
+    {
+      "description": "Business cards (500)",
+      "quantity": 4,
+      "unit_price": -65.0,
+      "line_total": -260.0
+    },
+    {
+      "description": "A1 poster print",
+      "quantity": 2,
+      "unit_price": -42.0,
+      "line_total": -84.0
+    }
+  ],
+  "subtotal": -344.0,
+  "vat_amount": -79.12,
+  "total": -423.12,
+  "expected_validation": "pass"
+}
