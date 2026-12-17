@@ -22,4 +22,5 @@ Reusable engine + document packs (agreed 2026-12-14). `extractor/` is document-a
 - Added hard set INV-19..28 ("set": "hard"); eval reports per set and "wrong but PASSED" (silent errors). Rules accept GB VAT numbers and negative (credit note) amounts.
 - Full run 28 docs (prompt v2): Haiku/Opus/Astra 28/28; Luna 27/28 with one silent error (INV-19 photo, year misread, non-deterministic). Date plausibility rules now catch it (EVAL_RULE_ARGS pins today = 2026-12-31).
 - eval.py --repeat N: consistency check (always right / flaky / never right) -> results/<type>_consistency.md.
-- Next: Streamlit UI, then write-up.
+- app.py: Streamlit UI (local only, demo mode default, sample docs use EVAL_RULE_ARGS, uploads use real today). Usage stats off in .streamlit/config.toml.
+- Next: write-up, LinkedIn post, portfolio card.

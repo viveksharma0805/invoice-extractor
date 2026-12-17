@@ -61,6 +61,17 @@ python eval.py                                   # full run: 28 invoices x 4 mod
 python eval.py --set hard                        # only the 10 hard invoices
 ```
 
+## Web page (Streamlit)
+
+```powershell
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+It opens in your browser on your own machine. Pick a test document or upload a PDF, choose a model, and press Extract. You see the JSON, every validation check, and the decision: PASS (straight through) or FAIL (human review). **Demo mode** (on by default) uses the known correct answers, so it costs nothing.
+
+![App showing INV-10 sent to human review](docs/app-screenshot.png)
+
 ## Add a new document type
 
 1. Copy `doc_types/invoice` to `doc_types/<new_type>`.
@@ -103,5 +114,5 @@ What the misses taught me:
 - [x] Hard test set (10 invoices)
 - [x] Full run on all 28 + explain every miss
 - [x] Date plausibility rules + consistency check (`--repeat`)
-- [ ] Streamlit UI
+- [x] Streamlit UI
 - [ ] Write-up
