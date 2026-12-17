@@ -7,6 +7,7 @@ and results/runs/<type>_<time>.json (every detail, for digging into misses).
   python eval.py --models claude-small --only INV-01 INV-07   # cheap smoke test
   python eval.py                                          # all 4 models, all documents
   python eval.py --set hard --models claude-small         # only the hard test set
+  python eval.py --repeat 5 --models openai-small --set hard   # same docs 5 times: is the model consistent?
 
 Rough cost of a full run (28 invoices x 4 models): about $1.50.
 """
@@ -17,7 +18,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from extractor import doc_type
-from extractor.evaluate import load_truths, run_model, save, summarise
+from extractor.evaluate import consistency, load_truths, run_model, save, save_repeat, summarise
 from extractor.extract import ExtractionResult, extract
 from extractor.models import MODELS
 
@@ -29,6 +30,7 @@ def main():
     p.add_argument("--models", nargs="+", choices=list(MODELS), default=list(MODELS))
     p.add_argument("--only", nargs="+", help="only these documents, e.g. INV-01 INV-07")
     p.add_argument("--set", help="only one test set, e.g. core or hard")
+    p.add_argument("--repeat", type=int, default=1, help="run every document N times per model and report consistency")
     p.add_argument("--fake", action="store_true", help="use the correct answers instead of a model (tests the eval, no cost)")
     args = p.parse_args()
 
@@ -42,11 +44,33 @@ def main():
         truth = json.loads((dt.data_dir / "ground_truth" / f"{Path(pdf).stem}.json").read_text(encoding="utf-8"))
         return ExtractionResult(model_key="fake", doc=dt.schema.model_validate({k: truth[k] for k in dt.schema.model_fields}))
 
+    extract_fn = fake_extract if args.fake else extract
+
+    if args.repeat > 1:
+        results = []
+        for m in models:
+            runs = []
+            for i in range(args.repeat):
+                print(f"Running {m}, round {i + 1}/{args.repeat}, {len(truths)} documents...")
+                runs.append(run_model(m, dt, truths, extract_fn=extract_fn))
+            r = consistency(m, runs)
+            results.append(r)
+            print(f"  always right {r['always_right']}/{r['docs']} | flaky {len(r['flaky'])}"
+                  f" | never right {len(r['never_right'])} | wrong but PASSED (all rounds) {r['silent_errors_total']}")
+            for doc, per_run in r["flaky"].items():
+                print(f"    {doc} flaky: " + "; ".join(", ".join(w) if w else "right" for w in per_run))
+        if args.fake:
+            print("\n(--fake run: nothing saved)")
+            return
+        md = save_repeat(dt, results, Path("results"))
+        print(f"\nConsistency table written to {md}")
+        return
+
     all_scores, summaries = {}, []
     for m in models:
         label = MODELS[m]["model"] if m in MODELS else "correct answers"
         print(f"Running {m} ({label}) on {len(truths)} documents...")
-        scores = run_model(m, dt, truths, extract_fn=fake_extract if args.fake else extract)
+        scores = run_model(m, dt, truths, extract_fn=extract_fn)
         all_scores[m] = scores
         s = summarise(m, scores)
         summaries.append(s)
