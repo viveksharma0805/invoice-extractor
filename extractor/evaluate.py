@@ -197,3 +197,63 @@ def save(dt: DocType, summaries, all_scores, results_dir: Path) -> Path:
     md = results_dir / f"{dt.name}_latest.md"
     md.write_text(to_markdown(dt, summaries, all_scores, stamp), encoding="utf-8")
     return md
+
+
+def consistency(model_key: str, runs: list[list[DocScore]]) -> dict:
+    """Same documents, same model, run several times: which documents does it get
+    right every time, which only sometimes (flaky), and which never?"""
+    by_doc: dict[str, list[DocScore]] = {}
+    for scores in runs:
+        for s in scores:
+            by_doc.setdefault(s.doc, []).append(s)
+    always, never, flaky = [], [], {}
+    for doc, tries in sorted(by_doc.items()):
+        right = [all(s.fields.values()) and not s.error for s in tries]
+        if all(right):
+            always.append(doc)
+        elif not any(right):
+            never.append(doc)
+        else:
+            flaky[doc] = [sorted(s.wrong) or ([s.error] if s.error else []) for s in tries]
+    all_scores = [s for scores in runs for s in scores]
+    costs = [s.cost_usd for s in all_scores if s.cost_usd is not None]
+    return {
+        "model": model_key,
+        "repeats": len(runs),
+        "docs": len(by_doc),
+        "always_right": len(always),
+        "flaky": flaky,                      # doc -> wrong fields in each run ([] = that run was right)
+        "never_right": never,
+        "silent_errors_total": sum(1 for s in all_scores if s.wrong and s.verdict == "pass"),
+        "total_cost_usd": sum(costs) if costs else None,
+    }
+
+
+def repeat_markdown(dt: DocType, results: list[dict], stamp: str) -> str:
+    lines = [f"# {dt.name}: consistency check ({stamp})", "",
+             f"Each document was extracted {results[0]['repeats']} times per model. "
+             "\"Flaky\" means right in some runs and wrong in others.", "",
+             "| Model | Always right | Flaky | Never right | Wrong but PASSED (all runs) | Cost of this check |",
+             "|---|---|---|---|---|---|"]
+    for r in results:
+        cost = f"${r['total_cost_usd']:.4f}" if r["total_cost_usd"] is not None else "n/a"
+        lines.append(f"| {r['model']} | {r['always_right']}/{r['docs']} | {len(r['flaky'])} | "
+                     f"{len(r['never_right'])} | {r['silent_errors_total']} | {cost} |")
+    for r in results:
+        if r["flaky"] or r["never_right"]:
+            lines += ["", f"## {r['model']}"]
+            for doc, per_run in r["flaky"].items():
+                runs = "; ".join(f"run {i + 1}: {', '.join(w) if w else 'right'}" for i, w in enumerate(per_run))
+                lines.append(f"- {doc} (flaky): {runs}")
+            for doc in r["never_right"]:
+                lines.append(f"- {doc}: wrong in every run")
+    return "\n".join(lines) + "\n"
+
+
+def save_repeat(dt: DocType, results: list[dict], results_dir: Path) -> Path:
+    stamp = time.strftime("%Y-%m-%d_%H%M")
+    (results_dir / "runs").mkdir(parents=True, exist_ok=True)
+    (results_dir / "runs" / f"{dt.name}_repeat_{stamp}.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+    md = results_dir / f"{dt.name}_consistency.md"
+    md.write_text(repeat_markdown(dt, results, stamp), encoding="utf-8")
+    return md

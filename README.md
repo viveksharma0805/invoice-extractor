@@ -70,22 +70,27 @@ python eval.py --set hard                        # only the 10 hard invoices
 
 ## Results
 
-`python eval.py` writes the table to `results/invoice_latest.md` and every detail to `results/runs/`.
+`python eval.py` writes the table to `results/invoice_latest.md` and every detail to `results/runs/`. `python eval.py --repeat N` runs each invoice N times and writes `results/invoice_consistency.md`.
 
 The key number is **wrong but PASSED**: invoices with a wrong value that validation still let through. Those are the errors nobody would notice in production.
 
 How it scores: text matches ignoring capitals and spacing, numbers within 1 cent, a missing value is only right if the answer is also missing, and line items must all match in order. "Routed correctly" means validation sent the invoice to PASS or human review as it should (INV-10 and INV-17 must FAIL).
 
-**Core set (18 clean invoices), 2026-12-16/17:** all four models scored 100%.
+**Full run, 28 invoices (18 core + 10 hard), 2026-12-17, prompt v2** (full table with speed: `results/invoice_latest.md`):
 
-| Model | Field accuracy | Cost per invoice |
-|---|---|---|
-| GPT-6 Luna (small) | 100% | $0.00023 |
-| Claude Haiku 5.5 (small) | 100% | $0.00046 |
-| GPT-6.3 Astra (large) | 100% | $0.0155 |
-| Claude Opus 5.5 (large) | 100% | $0.0183 |
+| Model | Fully correct | Wrong but PASSED | Cost per invoice |
+|---|---|---|---|
+| Claude Haiku 5.5 (small) | 28/28 | 0 | $0.00052 |
+| GPT-6 Luna (small) | 27/28 | 1 (INV-19) | $0.00025 |
+| GPT-6.3 Astra (large) | 28/28 | 0 | $0.01692 |
+| Claude Opus 5.5 (large) | 28/28 | 0 | $0.01962 |
 
-On clean invoices the large models add cost (about 40x) and no accuracy. Because every model scored 100%, the test couldn't separate them, so I added 10 hard invoices (photo, multi-page, credit note, distractor totals, ambiguous dates and more). _Full 28-invoice results: coming next._
+What the misses taught me:
+
+1. **"Tax point" (INV-23, UK invoice).** In the first run both OpenAI models returned no invoice date because the label said "Tax point". Validation caught it (required field), so it went to human review, not into the system. Prompt v2 lists the other labels an invoice date can have, and both models now get it right.
+2. **A misread year on a phone photo (INV-19).** Luna read 2025 instead of 2026 for both dates. The maths still added up, so validation passed it: a silent error. The same model got the same invoice right in an earlier run, so the problem is not consistent. I added date plausibility rules (an invoice date older than a year, or payment terms over 120 days, goes to review), and that exact miss now FAILs. `python eval.py --repeat 5` measures how often each model gets each invoice right.
+
+**Conclusion:** on clean invoices every model is 100% and the large models cost about 40x more for nothing. On hard invoices the small Claude model matched the large ones, at about 1/35 of the cost. Pick: **Claude Haiku 5.5**, with the validation rules as the safety net and human review for anything that fails them.
 
 ## Status
 
@@ -96,6 +101,7 @@ On clean invoices the large models add cost (about 40x) and no accuracy. Because
 - [x] Eval script
 - [x] Model comparison on the core set
 - [x] Hard test set (10 invoices)
-- [ ] Full run on all 28 + explain every miss
+- [x] Full run on all 28 + explain every miss
+- [x] Date plausibility rules + consistency check (`--repeat`)
 - [ ] Streamlit UI
 - [ ] Write-up
