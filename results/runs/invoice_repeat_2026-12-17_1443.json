@@ -1,0 +1,45 @@
+[
+  {
+    "model": "openai-small",
+    "repeats": 5,
+    "docs": 10,
+    "always_right": 8,
+    "flaky": {
+      "INV-19.pdf": [
+        [],
+        [],
+        [
+          "due_date",
+          "invoice_date"
+        ],
+        [
+          "due_date",
+          "invoice_date"
+        ],
+        []
+      ],
+      "INV-21.pdf": [
+        [
+          "line_items"
+        ],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "never_right": [],
+    "silent_errors_total": 1,
+    "total_cost_usd": 0.0152205
+  },
+  {
+    "model": "claude-small",
+    "repeats": 5,
+    "docs": 10,
+    "always_right": 10,
+    "flaky": {},
+    "never_right": [],
+    "silent_errors_total": 0,
+    "total_cost_usd": 0.0305325
+  }
+]

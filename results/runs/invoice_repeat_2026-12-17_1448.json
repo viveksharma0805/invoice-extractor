@@ -1,0 +1,85 @@
+[
+  {
+    "model": "openai-small",
+    "repeats": 5,
+    "docs": 2,
+    "always_right": 1,
+    "flaky": {
+      "INV-19.pdf": [
+        [],
+        [
+          "due_date",
+          "invoice_date"
+        ],
+        [
+          "due_date",
+          "invoice_date"
+        ],
+        [],
+        [
+          "due_date",
+          "invoice_date"
+        ]
+      ]
+    },
+    "never_right": [],
+    "details": {
+      "INV-19.pdf": [
+        {
+          "verdict": "pass",
+          "wrong": {},
+          "error": ""
+        },
+        {
+          "verdict": "fail",
+          "wrong": {
+            "invoice_date": {
+              "expected": "2026-10-06",
+              "got": "2025-10-06"
+            },
+            "due_date": {
+              "expected": "2026-11-05",
+              "got": "2025-11-05"
+            }
+          },
+          "error": ""
+        },
+        {
+          "verdict": "fail",
+          "wrong": {
+            "invoice_date": {
+              "expected": "2026-10-06",
+              "got": "2025-10-06"
+            },
+            "due_date": {
+              "expected": "2026-11-05",
+              "got": "2025-11-05"
+            }
+          },
+          "error": ""
+        },
+        {
+          "verdict": "pass",
+          "wrong": {},
+          "error": ""
+        },
+        {
+          "verdict": "fail",
+          "wrong": {
+            "invoice_date": {
+              "expected": "2026-10-06",
+              "got": "2025-10-06"
+            },
+            "due_date": {
+              "expected": "2026-11-05",
+              "got": "2025-11-05"
+            }
+          },
+          "error": ""
+        }
+      ]
+    },
+    "silent_errors_total": 0,
+    "total_cost_usd": 0.004098
+  }
+]
